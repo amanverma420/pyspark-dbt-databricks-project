@@ -1,0 +1,57 @@
+{
+  "name": "PySpark_DBT_End_To_End_Pipeline",
+  "performance_target": "STANDARD",
+  "environments": [
+    {
+      "environment_key": "dbt_env",
+      "spec": {
+        "environment_version": "4",
+        "dependencies": [
+          "dbt-databricks==1.9.7"
+        ]
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "bronze_ingestion",
+      "notebook_task": {
+        "notebook_path": "/Users/<YOUR_EMAIL>/pyspark_dbt_folder/pyspark/bronze_ingestion",
+        "source": "WORKSPACE"
+      }
+    },
+    {
+      "task_key": "silver_transformation",
+      "depends_on": [
+        {
+          "task_key": "bronze_ingestion"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Users/<YOUR_EMAIL>/pyspark_dbt_folder/pyspark/Silver_transformation",
+        "source": "WORKSPACE"
+      }
+    },
+    {
+      "task_key": "dbt_transformations",
+      "depends_on": [
+        {
+          "task_key": "silver_transformation"
+        }
+      ],
+      "environment_key": "dbt_env",
+      "dbt_task": {
+        "project_directory": "/Workspace/Users/<YOUR_EMAIL>/pyspark_dbt_folder/dbt_project",
+        "commands": [
+          "dbt run",
+          "dbt snapshot",
+          "dbt test"
+        ],
+        "warehouse_id": "<YOUR_WAREHOUSE_ID>",
+        "catalog": "pysparkcatalog",
+        "schema": "gold",
+        "source": "WORKSPACE"
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: trips
+    description: "Deduplicated, incremental silver trips table"
+    columns:
+      - name: trip_id
+        tests:
+          - unique
+          - not_null
+      - name: trip_status
+        tests:
+          - accepted_values:
+              values: ['Completed', 'Cancelled', 'Ongoing']
+
+  - name: fact_trips
+    description: "Gold star-schema fact table for trips joined with payments"
+    columns:
+      - name: trip_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+      - name: driver_id
+        tests:
+          - not_null
+
+  - name: gold_driver_performance
+    description: "Gold analytics mart summarizing trips and revenue per driver"
+    columns:
+      - name: driver_id
+        tests:
+          - unique
+          - not_null
+
+  - name: gold_city_revenue
+    description: "Gold analytics mart summarizing trips and revenue by start location"
+    columns:
+      - name: start_location
+        tests:
+          - unique
+          - not_null

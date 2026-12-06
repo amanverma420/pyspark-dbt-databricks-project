@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: bronze
+    database: pysparkcatalog
+    schema: bronze
+    tables:
+      - name: trips
+
+  - name: silver
+    database: pysparkcatalog
+    schema: silver
+    tables:
+      - name: customers
+      - name: drivers
+      - name: locations
+      - name: payments
+      - name: vehicles
